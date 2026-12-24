@@ -1,4 +1,7 @@
 # Azure Devops Extension- PublishHTMLReport
+
+Version 2 uses the Node.js 24 task runner and requires Azure Pipelines agent 4.265.1 or later. Update YAML tasks to `publishhtmlreport@2` after installing the new extension version. Use Node.js 24 for local builds.
+
 This extension can be used in Azure devops to publish Jmeter HTML reports as a seperate tab(Parallel to Summary tab). Right now full support of Jmeter report and any generic html report has been developed, however this extension can also be extended to publish other complex HTML reports as well.
 
 This extension has been tested with the following Jmeter versions:
@@ -24,7 +27,7 @@ This produces result files and folders having detailed jmeter report of the run.
 ### 3. Now, use the extension in your azure devops pipeline to publish this report on Azdo.
 
 ```
-- task: publishhtmlreport@1
+- task: publishhtmlreport@2
   inputs:
     htmlType: 'Jmeter'
     JmeterReportsPath: '$(Build.SourcesDirectory)/LoadReports'
@@ -35,7 +38,7 @@ This will make the Jmeter report compatible to be viewed and analysed within azu
 If you want to publish a simple HTML document to AZDO in a seperate tab then do the following:
 
 ```
-- task: publishhtmlreport@1
+- task: publishhtmlreport@2
   inputs:
     htmlType: 'genericHTML'
     htmlPath: '$(Build.SourcesDirectory)/Sample.html'
@@ -62,7 +65,7 @@ When js files are sent to the extension, it reads the content of the js files an
 #### There are 3 important files which will need customization if you want to include any other report type:
 
  ##### 1. publishhtmlreport/index.ts
- This is a typescript while which contains the logic of rendering js files and content based on 'htmlType' arguement provided to publishhtmlreport@1 task. While customizing the extension, we can add one more accepted value of htmlType, for e.g. locust and render the required files using consol.log as done for jmeter reports in the present code base.
+ This is a typescript while which contains the logic of rendering js files and content based on 'htmlType' arguement provided to publishhtmlreport@2 task. While customizing the extension, we can add one more accepted value of htmlType, for e.g. locust and render the required files using consol.log as done for jmeter reports in the present code base.
 
 ##### 2. tab.ts
 This is a typescript file which contains the code for fetching the published files from the azure devops task and inserting the fetched content into index.html (which is the root html which gets loaded when the tab for the extension is clicked). 
@@ -73,7 +76,7 @@ This is the root html of the extension, when a user clicks on 'Published HTML' w
 And when the above 3 files are changed, custom implementation type can be mentioned in the 'htmlType' arguement and the extension will render whatever was appended in the root html page. For e.g. :
 
 ```
-- task: publishhtmlreport@1
+- task: publishhtmlreport@2
   inputs:
     htmlType: 'OtherComplexReport'
     JmeterReportsPath: '$(Build.SourcesDirectory)/Folder_Containing_Relevant_Files'
@@ -82,7 +85,7 @@ Relevant files can be html, css or js files which can be appended in the html pa
 
 ## Build Process of the extension.
 
-Before building the extension, you need to have docker engine installed on your local machine or if you are doing a build in a CI pipeline, docker engine needs to be installed on the pipeline agent too. 
+The build requires Node.js 24, npm, curl and tar.
 
 Steps to build:
 
@@ -92,16 +95,16 @@ git clone https://github.com/lakshaykaushik/PublishHTMLReport.git
 
 ```
 
-### 2. Specify version of Jmeter in bootstrap.sh, run.sh and Dockerfile. Then run bootstrap.sh 
+### 2. Run `./bootstrap.sh` to install dependencies and extract the JMeter report template assets.
 
 Running this script will bootstrap your local repo and include essential files needed to build the extension.
 
-### 3. Now increment the build version in task.json and vss-extension.json. 
+### 3. For a new release, synchronize the version in task.json, vss-extension.json and both npm manifests and lockfiles.
 
 ```
 "manifestVersion": 1,
     "id": "PublishHTMLReports",
-    "version": "1.1.33",
+    "version": "2.0.0",
     "name": "PublishHTMLReports",
     "description": "An extension which lets you publish and visualize HTML reports in Azure Devops as a seperate tab",
     "publisher": "LakshayKaushik",
@@ -114,16 +117,20 @@ Running this script will bootstrap your local repo and include essential files n
     "category": "Utility",
     "author": "LakshayKaushik",
     "version": {
-        "Major": 1,
-        "Minor": 1,
-        "Patch": 25
+        "Major": 2,
+        "Minor": 0,
+        "Patch": 0
 ```
         
 
 ### 4. Generate vsix file.
 
-Run ```publishhtmlreport/tsc``` and ```npm run build```, this will generate vsix file which can be uploaded to the marketplace.
+Run `npm run build`, this will generate vsix file which can be uploaded to the marketplace.
 
 ## Contributing to the extension
 
-This project welcomes contributions and suggestions. 
+This project welcomes contributions and suggestions.
+
+## Contributors
+
+- **Jainendra Kumar** ([@jainendrakr26](https://github.com/jainendrakr26)) — Version 2 migration to Node.js 24 and dependency upgrades.

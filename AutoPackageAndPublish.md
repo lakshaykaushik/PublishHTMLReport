@@ -17,8 +17,7 @@ This file would do the following:
     1. `./package.json`
     1. `./publishhtmlreport/package.json`
 1. Execute `./bootstrap.sh`
-1. Compile `publishhtmlreport` (`tsc`) and the extension (`npm run build`)
+1. Compile the task and the extension using `npm run build`
 1. Publish the `vsix` to the marketplace.
 
-## First time publishing the extension
-There is a validation problem when first time publishing, it would complain that there are more than 1000 files validation error. To overcome this, for the first time, we have to delete the `node_modules` folder. Executing `./create.sh` with an argument (any argument) would delete the `node_modules` folder - e.g. `./create.sh true`. Then on subsequent run, there is no need for the argument, just execute `./create.sh`
+Use Node.js 24 when running the packaging script.

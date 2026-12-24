@@ -8,9 +8,9 @@
     "category": "Utility",
     "author": "LakshayKaushik",
     "version": {
-        "Major": 1,
-        "Minor": 2,
-        "Patch": 174
+        "Major": 2,
+        "Minor": 0,
+        "Patch": 0
     },
     "instanceNameFormat": "publishhtmlreport",
     "inputs": [
@@ -39,8 +39,9 @@
             "helpMarkDown": "Path where Jmeter report containing - content folder, index.html, statistics.json etc are present. Could be comma delimeted path for multiple reports."
         }
     ],
+    "minimumAgentVersion": "4.265.1",
     "execution": {
-        "Node10": {
+        "Node24": {
             "target": "index.js"
         }
     }

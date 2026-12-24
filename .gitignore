@@ -4,9 +4,10 @@ publishhtmlreport/**/node_modules/
 sbadmin2-1.0.7/
 content/
 
-dist/tab.js
+dist/
 
 publishhtmlreport/index.js
+publishhtmlreport/scriptFiles.js
 
 *.vsix
 
@@ -14,3 +15,5 @@ publishhtmlreport/.DS_Store
 .DS_Store
 
 *.env
+.taskkey
+jquery.tablesorter.min.js
