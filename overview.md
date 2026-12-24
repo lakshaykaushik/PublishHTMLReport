@@ -129,4 +129,8 @@ Run `npm run build`, this will generate vsix file which can be uploaded to the m
 
 ## Contributing to the extension
 
-This project welcomes contributions and suggestions. 
+This project welcomes contributions and suggestions.
+
+## Contributors
+
+- **Jainendra Kumar** ([@jainendrakr26](https://github.com/jainendrakr26)) — Version 2 migration to Node.js 24 and dependency upgrades.

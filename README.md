@@ -140,4 +140,6 @@ Alternatively, follow the [AutoPackageAndPublish.md](./AutoPackageAndPublish.md)
 
 This project welcomes contributions and suggestions, see more information on contributing in CONTRIBUTING.md
 
+## Contributors
 
+- **Jainendra Kumar** ([@jainendrakr26](https://github.com/jainendrakr26)) — Version 2 migration to Node.js 24 and dependency upgrades.
