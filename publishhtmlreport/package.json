@@ -10,9 +10,15 @@
   "license": "ISC",
   "dependencies": {
     "azure-pipelines-task-lib": "^5.283.3",
-    "cheerio": "^1.2.0"
+    "cheerio": "^1.2.0",
+    "mime-types": "^3.0.2",
+    "postcss": "^8.5.35",
+    "postcss-value-parser": "^4.2.0"
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "devDependencies": {
+    "@types/mime-types": "^3.0.1"
   }
 }

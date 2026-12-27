@@ -17,3 +17,4 @@ publishhtmlreport/.DS_Store
 *.env
 .taskkey
 jquery.tablesorter.min.js
+publishhtmlreport/report.js
