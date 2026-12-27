@@ -1,6 +1,9 @@
 import tl = require('azure-pipelines-task-lib/task');
 import cheerio = require('cheerio');
 import fs = require('fs')
+import * as path from 'node:path';
+import * as os from 'node:os';
+import { bundleReport } from './report';
 import scriptFiles from './scriptFiles';
 
 async function run() {
@@ -95,12 +98,16 @@ async function run() {
             })
         }
         if (inputString == 'genericHTML') {
-            const newhtmlPath: string | undefined = tl.getInput('htmlPath', false);
-            console.log('##vso[task.addattachment type=replacedhtml;name=content;]' + newhtmlPath!);
+            const report = tl.getPathInput('htmlPath', true, true)!;
+            const content = bundleReport(report);
+            const dir = fs.mkdtempSync(path.join(tl.getVariable('Agent.TempDirectory') || os.tmpdir(), 'html-report-'));
+            const attachment = path.join(dir, 'report.html');
+            fs.writeFileSync(attachment, content, 'utf8');
+            tl.addAttachment('replacedhtml', 'content', attachment);
         }
     }
     catch (err) {
-        tl.setResult(tl.TaskResult.Failed, err.message);
+        tl.setResult(tl.TaskResult.Failed, err instanceof Error ? err.message : String(err));
     }
 }
 

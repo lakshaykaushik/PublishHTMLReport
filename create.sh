@@ -1,50 +1,26 @@
 #!/bin/bash
-removenodemodules=$1
-# bump the version
+set -e
 
-# Get the current version
-currentversion=$(cat ./publishhtmlreport/task.json | grep "Patch" | tr -dc '0-9')
-echo "Current version: $currentversion"
-# Bump the version
-newversion=$(($currentversion+1))
-echo "Bumped version: $newversion"
+# Increment the task patch version and synchronize the extension and npm manifests.
+newversion=$(node - <<'NODE'
+const fs = require('node:fs');
+const taskPath = 'publishhtmlreport/task.json';
+const task = JSON.parse(fs.readFileSync(taskPath, 'utf8'));
+task.version.Patch++;
+fs.writeFileSync(taskPath, JSON.stringify(task, null, 4) + '\n');
+const version = `${task.version.Major}.${task.version.Minor}.${task.version.Patch}`;
+const manifestPath = 'vss-extension.json';
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+manifest.version = version;
+fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4) + '\n');
+console.log(version);
+NODE
+)
+npm version "$newversion" --no-git-tag-version
+npm --prefix publishhtmlreport version "$newversion" --no-git-tag-version
 
-# Patch versions
-#   MACOS `sed` has a different a parameter it requires a `""`
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    echo "Patching ./publishhtmlreport/task.json"
-    sed -i "" "s/\"Patch\":.*/\"Patch\": $newversion/g" "./publishhtmlreport/task.json"
+./bootstrap.sh
+npm run build
 
-    echo "Patching ./vss-extension.json"
-    sed -i "" "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./vss-extension.json"
-
-    echo "Patching package.json"
-    sed -i "" "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./package.json"
-    sed -i "" "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./publishhtmlreport/package.json"
-else
-    echo "Patching ./publishhtmlreport/task.json"
-    sed -i "s/\"Patch\":.*/\"Patch\": $newversion/g" "./publishhtmlreport/task.json"
-
-    echo "Patching ./vss-extension.json"
-    sed -i "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./vss-extension.json"
-
-    echo "Patching package.json"
-    sed -i "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./package.json"
-    sed -i "s/\"version\":.*/\"version\": \"1.2.$newversion\",/g" "./publishhtmlreport/package.json"
-fi
-
-# 3. run ./boostrap.sh 
-./bootstrap.sh 
-# cd  publishhtmlreport -> tsc
-cd publishhtmlreport && tsc
-if [ ! -z "$removenodemodules" ]; then
-    rm -fr ./node_modules
-fi
-
-# cd <back> -> npm run build
-cd .. && npm run build
-
-# Publish to market place
-tfx extension publish --vsix "$AZDO_PUBLISHER_ID.$AZDO_EXTENSION_ID-1.2.$newversion.vsix" --share-with $AZDO_ORGANIZATION --token $AZDO_TOKEN
-
-echo "Done >>>>> Published $AZDO_PUBLISHER_ID.$AZDO_EXTENSION_ID-1.2.$newversion.vsix"
+npx --no-install tfx extension publish --vsix "$AZDO_PUBLISHER_ID.$AZDO_EXTENSION_ID-$newversion.vsix" --share-with "$AZDO_ORGANIZATION" --token "$AZDO_TOKEN"
+echo "Done >>>>> Published $AZDO_PUBLISHER_ID.$AZDO_EXTENSION_ID-$newversion.vsix"

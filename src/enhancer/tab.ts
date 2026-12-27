@@ -28,16 +28,22 @@ export class InfoTab extends Controls.BaseControl {
 				})
 
 				taskClient.getPlanAttachments(vsoContext.project.id, "build", build.orchestrationPlan.planId, "replacedhtml").then((taskAttachments) => {
+					const wrapper = document.getElementById("wrapper");
+					if (!wrapper || !taskAttachments.length) return;
+					wrapper.textContent = "";
 					$.each(taskAttachments, (index, taskAttachment) => {
 						if (taskAttachment._links && taskAttachment._links.self && taskAttachment._links.self.href) {
 
 							var recId = taskAttachment.recordId;
 							var timelineId = taskAttachment.timelineId;
 
+							const frame = document.createElement("iframe");
+							frame.title = "Published HTML report";
+							frame.setAttribute("sandbox", "");
+							frame.style.cssText = "display:block;width:100%;height:100vh;border:0";
+							wrapper.appendChild(frame);
 							taskClient.getAttachmentContent(vsoContext.project.id, "build", build.orchestrationPlan.planId, timelineId, recId, "replacedhtml", taskAttachment.name).then((attachementContent) => {
-								var newhtml = this.arrayBufferToString(attachementContent);
-								document.body.style.overflow = "visible";
-								document.getElementById("wrapper").innerHTML = newhtml
+								frame.srcdoc = new TextDecoder("utf-8").decode(attachementContent);
 							});
 						}
 					});
